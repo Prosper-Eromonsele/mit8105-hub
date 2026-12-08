@@ -257,6 +257,15 @@ input[type=search]{font:16px "Instrument Sans",sans-serif;padding:10px 14px;bord
 .mq .opt b{display:inline-block;width:26px;font-weight:800}
 .mq .qn{font:800 15px "Instrument Sans",sans-serif;color:var(--verink);margin-bottom:6px}
 
+/* essay walkthroughs */
+.wgrp h4{margin:22px 0 8px}
+.wlist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.wi{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;background:var(--bg)}
+.wi b{grid-row:span 2;font:800 22px/1 "Sofia Sans Condensed",sans-serif;color:var(--ver);align-self:center}
+.wi span{font-weight:600;line-height:1.3}
+.wi small{color:var(--mute)}
+.wi:hover,.wi.on{border-color:var(--ver)}
+.wi.on{background:var(--tint)}
 /* essay practice */
 .ess{display:grid;gap:20px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
 @media (max-width:900px){.ess{grid-template-columns:1fr}}
@@ -281,6 +290,7 @@ input[type=search]{font:16px "Instrument Sans",sans-serif;padding:10px 14px;bord
       <a class="brand" href="#home"><b>MIT 8105</b><span>Network Architecture and Protocols study hub</span></a>
       <nav class="tabs" aria-label="Main">
         <a href="#home" data-tab="home">Learn</a>
+        <a href="#walk" data-tab="walk">Essay videos</a>
         <a href="#essay" data-tab="essay">Essay practice</a>
         <a href="#past" data-tab="past">Exam Q&amp;A</a>
         <a href="#practice" data-tab="practice">Practice</a>
@@ -297,7 +307,7 @@ input[type=search]{font:16px "Instrument Sans",sans-serif;padding:10px 14px;bord
   <section class="view" id="v-home">
     <div class="wrap hero">
       <h1>Six sessions, from cables to 6G. Understand it, draw it, then write it like the examiner wants.</h1>
-      <p class="lead">Every idea in MIT 8105 explained in plain English with examples from hospitals, banks, factories, farms, cities and security teams around the world. Each session has a video lesson, interactive labs and a quiz. All 26 essay questions are answered three ways: quick, full exam style and a real-life story. Essay practice gives you a timer, a writing space and a marking checklist.</p>
+      <p class="lead">Every idea in MIT 8105 explained in plain English with examples from hospitals, banks, factories, farms, cities and security teams around the world. Each session has a video lesson, interactive labs and a quiz. All 26 essay questions are answered three ways and each has its own whiteboard walkthrough video showing how to answer it. Essay practice gives you a timer, a writing space and a marking checklist.</p>
     </div>
     <div class="field">
       <div class="wrap">
@@ -321,6 +331,14 @@ input[type=search]{font:16px "Instrument Sans",sans-serif;padding:10px 14px;bord
         <article id="learnMain"></article>
         <aside class="side" id="learnSide"></aside>
       </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-walk">
+    <div class="wrap" style="padding-top:34px;padding-bottom:60px">
+      <h2>Essay walkthrough videos</h2>
+      <p class="sum" style="font-weight:500;color:var(--mute)">One whiteboard video for each of the 26 essay questions. Ava and Andrew read the question, turn its bullets into headings, draw the solution step by step and explain why each choice earns marks. Then write it yourself in Essay practice.</p>
+      <div id="walkBody"></div>
     </div>
   </section>
 
@@ -1262,12 +1280,12 @@ const setSync=(t,ok)=>{document.querySelectorAll(".sync").forEach(e=>{e.textCont
 const save=()=>{try{localStorage.setItem("mit8105hub",JSON.stringify(st))}catch(e){};if(cloud){clearTimeout(syncT);syncT=setTimeout(push,900)}};
 async function push(){
   if(writing){again=true;return}writing=true;
-  try{await cloud.set({best:st.best,read:st.read,exams:st.exams.slice(-30),ess:st.ess||{},chk:st.chk||{},updated:Date.now()});setSync("Progress saved to your Claude account. It follows you to any device where you're signed in.",true)}
+  try{await cloud.set({best:st.best,read:st.read,exams:st.exams.slice(-30),ess:st.ess||{},chk:st.chk||{},wv:st.wv||{},updated:Date.now()});setSync("Progress saved to your Claude account. It follows you to any device where you're signed in.",true)}
   catch(e){setSync("Couldn't reach your account just now. Progress is safe in this browser and will sync on your next change.")}
   writing=false;if(again){again=false;push()}
 }
 function merge(r){
-  let changed=false;st.ess=st.ess||{};Object.entries(r.ess||{}).forEach(([k,v])=>{if(typeof v==="string"&&!st.ess[k]){st.ess[k]=v;changed=true}});st.chk=st.chk||{};Object.entries(r.chk||{}).forEach(([k,v])=>{if(Array.isArray(v)&&!st.chk[k]){st.chk[k]=v.filter(x=>typeof x==="number");changed=true}});
+  let changed=false;st.ess=st.ess||{};Object.entries(r.ess||{}).forEach(([k,v])=>{if(typeof v==="string"&&!st.ess[k]){st.ess[k]=v;changed=true}});st.wv=st.wv||{};Object.entries(r.wv||{}).forEach(([k,v])=>{if(v&&!st.wv[k]){st.wv[k]=1;changed=true}});st.chk=st.chk||{};Object.entries(r.chk||{}).forEach(([k,v])=>{if(Array.isArray(v)&&!st.chk[k]){st.chk[k]=v.filter(x=>typeof x==="number");changed=true}});
   Object.entries(r.best||{}).forEach(([k,v])=>{if(typeof v==="number"&&(st.best[k]==null||v>st.best[k])){st.best[k]=v;changed=true}});
   Object.keys(r.read||{}).forEach(k=>{if(r.read[k]&&!st.read[k]){st.read[k]=true;changed=true}});
   const key=x=>x.d+"|"+x.s+"|"+x.n,have=new Set(st.exams.map(key));
@@ -1310,7 +1328,7 @@ function renderStrip(cur){
 }
 function renderHome(){
   const nq=Object.values(QZ).reduce((a,b)=>a+b.length,0);
-  $("#figs").innerHTML=[[6,"study sessions"],[6,"whiteboard videos"],[7,"interactive labs"],[PAST.length,"essays answered 3 ways"],[nq,"quiz questions"],[CONCEPTS.length,"flashcards"],[GL.length,"terms explained"]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("");
+  $("#figs").innerHTML=[[6,"study sessions"],[6,"whiteboard lessons"],[26,"essay walkthrough videos"],[7,"interactive labs"],[PAST.length,"essays answered 3 ways"],[nq,"quiz questions"],[CONCEPTS.length,"flashcards"],[GL.length,"terms explained"]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("");
   $("#cards").innerHTML=MODS.map(m=>`<a class="card" href="#${m.id}"><span class="n">${m.n}</span><h4>${m.short}</h4><p>${m.blurb}</p><div class="meter" aria-hidden="true"><i style="width:${pct(m.id)}%"></i></div><small>${st.best[m.id]==null?"Quiz not taken yet":"Best quiz score "+st.best[m.id]+" / "+total(m.id)}${st.read[m.id]?" · read":""}</small></a>`).join("");
 }
 
@@ -1360,6 +1378,20 @@ const VID={s1:"videos/s1.mp4",s2:"videos/s2.mp4",s3:"videos/s3.mp4",s4:"videos/s
 const VLEN={s1:"12:46",s2:"13:57",s3:"14:11",s4:"12:12",s5:"11:54",s6:"13:40"};
 function watchHTML(m){const v=VID[m.id];
   return `<div class="watch"><div class="vw">${v?(/\.mp4$|^https?:\/\//.test(v)?`<video controls preload="none" playsinline poster="${v.replace(/\.mp4$/,".jpg")}" src="${v}"></video>`:`<iframe src="https://www.youtube-nocookie.com/embed/${v}" title="Session ${m.n} video lesson" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`):`<div class="soon"><div><div class="play" aria-hidden="true"></div><b>Video lesson: Session ${m.n}</b><span>Whiteboard video coming soon. Until then, read on below.</span></div></div>`}</div><div class="wcap"><b>Prefer to watch? The same lesson drawn on a whiteboard as Ava and Andrew explain it.</b><span>${VLEN[m.id]?"Video length "+VLEN[m.id]+".":""} Or read below and try the lab.</span></div></div>`}
+/* essay walkthrough videos */
+const ELEN={1:"5:05",2:"4:13",3:"4:28",4:"4:53",5:"4:01",6:"3:45",7:"3:37",8:"3:12",9:"4:13",10:"4:15",11:"3:48",12:"3:46",13:"3:29",14:"3:42",15:"3:28",16:"3:13",17:"3:12",18:"2:55",19:"3:31",20:"3:55",21:"3:28",22:"3:24",23:"3:35",24:"4:03",25:"3:09",26:"3:28"};
+const EV=n=>`videos/essays/q${n}.mp4`;
+function renderWalk(arg){
+  st.wv=st.wv||{};const n=+arg||+(st.walkLast||1),k=PAST.findIndex(p=>p.n===n),p=PAST[k];st.walkLast=n;
+  const list=MODS.map(m=>`<div class="wgrp"><h4>Session ${m.n}: ${m.short}</h4><div class="wlist">${PAST.filter(q=>q.ss[0]===m.id).map(q=>`<a href="#walk-${q.n}" class="wi${q.n===n?" on":""}"><b>Q${q.n}</b><span>${q.title}</span><small>${ELEN[q.n]||""}${st.wv[q.n]?" · ✓ watched":""}</small></a>`).join("")}</div></div>`).join("");
+  $("#walkBody").innerHTML=`<div class="watch" style="margin-top:0"><div class="vw"><video id="wVid" controls preload="metadata" playsinline poster="${EV(n).replace(/\.mp4$/,".jpg")}" src="${EV(n)}"></video></div>
+   <div class="wcap"><b>Q${p.n}. ${p.title}</b><span>${ELEN[p.n]?"Length "+ELEN[p.n]+". ":""}Read the question, plan the headings, build the answer, finish with a recommendation.</span></div></div>
+   <details class="box" style="margin:14px 0"><summary style="cursor:pointer;font-weight:700">Show the question</summary><div class="xqt" style="margin-top:10px">${p.q}</div></details>
+   <div class="ctrls" style="margin:0 0 24px"><a class="btn p" href="#essay-${p.n}">Now write it yourself →</a><a class="btn" href="#past" data-xq="${p.n}">Read the three answers</a>${k>0?`<a class="btn" href="#walk-${PAST[k-1].n}">← Q${PAST[k-1].n}</a>`:""}${k<PAST.length-1?`<a class="btn" href="#walk-${PAST[k+1].n}">Q${PAST[k+1].n} →</a>`:""}</div>
+   ${list}`;
+  const v=$("#wVid");v.addEventListener("ended",()=>{st.wv[n]=1;save()});v.addEventListener("timeupdate",()=>{if(!st.wv[n]&&v.duration&&v.currentTime/v.duration>.9){st.wv[n]=1;save()}});
+  save();
+}
 /* learn */
 function renderLearn(id){
   const m=MODS.find(x=>x.id===id);if(!st.read[id]){st.read[id]=true;save()}
@@ -1545,7 +1577,7 @@ function renderEssay(arg){
    <div class="etop"><div class="etimer" id="eT" aria-live="off">${fmtT(eRun?eLeft:eMins*60)}</div>${seg("minutes",[["15","15 min"],["30","30 min"],["45","45 min"],["60","60 min"]],String(eMins))}<button class="btn p" type="button" id="eGo">Start</button><button class="btn" type="button" id="eRe">Reset clock</button></div>
    <label for="eTxt" class="meta" style="display:block;margin:0 0 6px">Your answer (saved as you type)</label>
    <textarea id="eTxt" spellcheck="true" placeholder="Start with a short introduction that defines the key terms…"></textarea>
-   <div class="ctrls" style="justify-content:space-between;margin-top:8px"><span class="meta" id="eWc" style="margin:0"></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="eClr">Clear my answer</button><button class="btn p" type="button" id="eShow">Show model answer</button></span></div>
+   <div class="ctrls" style="justify-content:space-between;margin-top:8px"><span class="meta" id="eWc" style="margin:0"></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="eClr">Clear my answer</button><a class="btn" href="#walk-${p.n}">▶ Watch how to answer it</a><button class="btn p" type="button" id="eShow">Show model answer</button></span></div>
    <div class="emod" id="eMod" hidden><h4 style="margin-top:0">Model answer</h4>${XEXAM[k]}<div class="xmem"><span>Remember it as</span>${x.short.mem}</div><p style="margin:12px 0 0"><a href="#past" data-xq="${p.n}">See the quick answer and real-life story in Exam Q&amp;A →</a></p></div>
    <div class="ctrls" style="justify-content:space-between;margin-top:18px">${k>0?`<a class="btn" href="#essay-${PAST[k-1].n}">← Q${PAST[k-1].n}</a>`:"<span></span>"}${k<PAST.length-1?`<a class="btn" href="#essay-${PAST[k+1].n}">Q${PAST[k+1].n} →</a>`:""}</div>
   </div><aside>
@@ -1585,6 +1617,7 @@ function renderPast(){
     <button type="button" data-p="e" aria-expanded="false" aria-controls="xe${p.n}">2. Full exam answer<small>How to write it in the exam</small></button>
     <button type="button" data-p="l" aria-expanded="false" aria-controls="xl${p.n}">3. Real-life scenario<small>A simple story that explains it</small></button>
   </div>
+  <p style="margin:10px 0 0"><a class="btn" href="#walk-${p.n}">▶ Watch how to answer it</a> <a class="btn" href="#essay-${p.n}">Practise writing it</a></p>
   <div class="xpan" id="xs${p.n}" data-p="s"><h4>Quick answer</h4><p class="xone">${x.short.one}</p><ul class="xpts">${x.short.pts.map(([h,t])=>`<li><b>${h}</b>${t}</li>`).join("")}</ul><div class="xmem"><span>Remember it as</span>${x.short.mem}</div></div>
   <div class="xpan" id="xe${p.n}" data-p="e"><h4>Full exam answer</h4>${XEXAM[k]}</div>
   <div class="xpan" id="xl${p.n}" data-p="l"><h4>Real-life scenario: ${x.life.title}</h4><p>${x.life.intro}</p><ol class="xsteps">${x.life.steps.map(([s,m])=>`<li><div>${s}</div><div class="xm"><b>What it means</b>${m}</div></li>`).join("")}</ol><div class="xmem"><span>Remember it as</span>${x.life.mem}</div></div>
@@ -1626,6 +1659,7 @@ function route(){
   if(/^s[1-6]$/.test(h)){view="learn";cur=h}
   else if(h==="practice"||/^practice-s[1-6]$/.test(h)){view="practice";tab="practice";cur=h.split("-")[1]||""}
   else if(h==="essay"||/^essay-(\d+|rand|paper)$/.test(h)){view="essay";tab="essay";cur="";var essArg=h.split("-")[1]||""}
+  else if(h==="walk"||/^walk-\d+$/.test(h)){view="walk";tab="walk";var walkArg=h.split("-")[1]||""}
   else if(["exam","past","abbreviations","flashcards"].includes(h)){view=h;tab=h}
   else if(h!=="home"){const el=document.getElementById(h);if(el&&$("#v-learn").contains(el)){el.scrollIntoView();return}h="home"}
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+view));
@@ -1638,6 +1672,7 @@ function route(){
   if(view==="exam")renderExam();
   if(view==="past")renderPast();
   if(view==="essay")renderEssay(essArg);
+  if(view==="walk")renderWalk(walkArg);
   if(view==="abbreviations")renderGl($("#gq").value);
   if(view==="flashcards")renderFc();
   scrollTo({top:0});
